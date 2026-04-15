@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>지구촌 세계시민 뉴스 | 수행평가지</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700;900&family=Noto+Sans+KR:wght@300;400;500;700&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --paper: #f5f0e8;
+    --paper-dark: #ede8d8;
+    --ink: #1a1208;
+    --ink-mid: #3d3020;
+    --ink-light: #6b5c40;
+    --rule: #2c2010;
+    --accent-red: #8b1a1a;
+    --accent-gold: #c8961a;
+    --accent-blue: #1a3a5c;
+    --column-rule: #b0a080;
+    --shadow: rgba(26,18,8,0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #2a2010;
+    font-family: 'Noto Serif KR', serif;
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 0 0 60px 0;
+  }
+
+  /* ── STICKY TOP BAR ── */
+  #top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: var(--rule);
+    border-bottom: 3px solid var(--accent-gold);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+  }
+
+  #top-bar .label {
+    color: var(--accent-gold);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  #top-bar input {
+    background: #fff8ec;
+    border: 1.5px solid var(--accent-gold);
+    border-radius: 3px;
+    padding: 6px 12px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    width: 120px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  #top-bar input:focus {
+    outline: none;
+    border-color: #f0c040;
+    box-shadow: 0 0 0 3px rgba(200,150,26,0.25);
+  }
+
+  #save-btn {
+    margin-left: auto;
+    background: var(--accent-red);
+    color: #fff8ec;
+    border: none;
+    padding: 9px 22px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  #save-btn:hover { background: #a02020; }
+  #save-btn:active { transform: scale(0.97); }
+  #save-btn svg { flex-shrink: 0; }
+
+  /* ── NEWSPAPER WRAPPER ── */
+  #newspaper {
+    max-width: 900px;
+    margin: 28px auto 0;
+    background: var(--paper);
+    box-shadow: 0 8px 48px rgba(0,0,0,0.55);
+    padding: 0 0 48px 0;
+    border: 1px solid #b0a070;
+    position: relative;
+  }
+
+  /* ── NEWSPAPER HEADER ── */
+  .np-header {
+    border-bottom: 4px double var(--rule);
+    padding: 20px 32px 14px;
+    text-align: center;
+    position: relative;
+    background: var(--paper);
+  }
+  .np-meta-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 11px;
+    color: var(--ink-light);
+    letter-spacing: 0.04em;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--column-rule);
+    padding-bottom: 6px;
+  }
+  .masthead {
+    font-family: 'UnifrakturMaguntia', serif;
+    font-size: clamp(36px, 7vw, 76px);
+    color: var(--ink);
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+  .masthead-sub {
+    font-family: 'Noto Serif KR', serif;
+    font-size: clamp(14px, 2.5vw, 20px);
+    color: var(--accent-red);
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    margin-top: 2px;
+  }
+  .np-meta-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 11px;
+    color: var(--ink-light);
+    margin-top: 8px;
+    border-top: 1px solid var(--column-rule);
+    padding-top: 6px;
+  }
+  .achievement-strip {
+    background: var(--rule);
+    color: #f0e8cc;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 11px;
+    padding: 7px 32px;
+    letter-spacing: 0.04em;
+    line-height: 1.7;
+  }
+  .achievement-strip strong { color: var(--accent-gold); }
+
+  /* ── SECTION COMMON ── */
+  .np-body {
+    padding: 0 28px;
+  }
+
+  .section-card {
+    margin: 24px 0;
+    border: 1.5px solid var(--column-rule);
+    background: #faf7ef;
+    position: relative;
+    page-break-inside: avoid;
+  }
+
+  .section-head {
+    background: var(--rule);
+    color: #f0e8cc;
+    padding: 7px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-num {
+    background: var(--accent-red);
+    color: #fff;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .section-title {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .section-body {
+    padding: 16px 20px;
+  }
+  .section-hint {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 11px;
+    color: var(--ink-light);
+    margin-bottom: 10px;
+    line-height: 1.6;
+    border-left: 3px solid var(--accent-gold);
+    padding-left: 10px;
+    background: #f5f0e0;
+    padding: 6px 10px;
+  }
+
+  /* ── INPUTS ── */
+  .np-input {
+    width: 100%;
+    background: #fff9f0;
+    border: 1px solid #c8b890;
+    border-radius: 2px;
+    padding: 10px 14px;
+    font-family: 'Noto Serif KR', serif;
+    font-size: 14px;
+    color: var(--ink);
+    resize: vertical;
+    line-height: 1.8;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    min-height: 80px;
+  }
+  .np-input:focus {
+    outline: none;
+    border-color: var(--accent-gold);
+    box-shadow: 0 0 0 3px rgba(200,150,26,0.15);
+    background: #fffef8;
+  }
+  .np-input::placeholder {
+    color: #b0a080;
+    font-style: italic;
+    font-size: 12.5px;
+  }
+  .np-input-sm {
+    min-height: 48px;
+    font-size: 14px;
+  }
+
+  /* ── SECTION 1: ISSUE SELECTION ── */
+  .issue-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .issue-tag {
+    background: var(--paper-dark);
+    border: 1.5px solid var(--column-rule);
+    border-radius: 3px;
+    padding: 5px 13px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--ink-mid);
+    user-select: none;
+  }
+  .issue-tag:hover { border-color: var(--accent-gold); background: #ede8d0; }
+  .issue-tag.selected {
+    background: var(--rule);
+    color: var(--accent-gold);
+    border-color: var(--rule);
+    font-weight: 700;
+  }
+  .issue-selected-display {
+    background: #fff9f0;
+    border: 1.5px dashed var(--accent-red);
+    padding: 10px 14px;
+    font-family: 'Noto Serif KR', serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent-red);
+    min-height: 46px;
+    letter-spacing: 0.04em;
+    margin-top: 10px;
+    border-radius: 2px;
+  }
+  .issue-selected-display.empty { color: #c8b890; font-style: italic; font-size: 13px; font-weight: 400; }
+
+  /* ── SECTION 2: MAP ── */
+  .map-container {
+    position: relative;
+    border: 1.5px solid var(--column-rule);
+    background: #e8f0f8;
+    border-radius: 2px;
+    overflow: hidden;
+    cursor: crosshair;
+  }
+  .map-container svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .map-pin {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    pointer-events: none;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+    animation: pinDrop 0.3s ease-out;
+  }
+  @keyframes pinDrop {
+    from { transform: translate(-50%, -140%); opacity: 0; }
+    to { transform: translate(-50%, -100%); opacity: 1; }
+  }
+  .map-instructions {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 11px;
+    color: var(--ink-light);
+    text-align: center;
+    padding: 6px;
+    background: var(--paper-dark);
+    border-top: 1px solid var(--column-rule);
+  }
+  #clear-pins-btn {
+    background: #fff;
+    border: 1px solid var(--column-rule);
+    border-radius: 3px;
+    padding: 4px 12px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 11px;
+    cursor: pointer;
+    margin-left: 10px;
+    transition: background 0.15s;
+    color: var(--accent-red);
+    font-weight: 600;
+  }
+  #clear-pins-btn:hover { background: #fde; }
+
+  /* ── SECTION 3,4,5: CAUSE/IMPACT/SOLUTION ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .cause-box {
+    border: 1px solid var(--column-rule);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .cause-box-head {
+    background: var(--paper-dark);
+    border-bottom: 1px solid var(--column-rule);
+    padding: 5px 12px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-mid);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cause-icon { font-size: 14px; }
+
+  /* ── SECTION 6: SLOGAN / LOGO ── */
+  .slogan-logo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .slogan-area, .logo-area {
+    border: 1.5px solid var(--column-rule);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .area-head {
+    background: var(--paper-dark);
+    border-bottom: 1px solid var(--column-rule);
+    padding: 6px 12px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-mid);
+  }
+  .area-body { padding: 12px; }
+  #canvas-logo {
+    border: 1.5px dashed var(--column-rule);
+    border-radius: 2px;
+    cursor: crosshair;
+    display: block;
+    width: 100%;
+    height: 180px;
+    background: #fff9f0;
+    touch-action: none;
+  }
+  .canvas-controls {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    align-items: center;
+  }
+  .canvas-controls label {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 11px;
+    color: var(--ink-light);
+  }
+  .canvas-controls input[type=color] {
+    border: 1px solid var(--column-rule);
+    border-radius: 3px;
+    width: 28px;
+    height: 28px;
+    padding: 2px;
+    cursor: pointer;
+    background: none;
+  }
+  .canvas-controls input[type=range] {
+    width: 70px;
+    accent-color: var(--accent-red);
+  }
+  .ctrl-btn {
+    background: var(--paper-dark);
+    border: 1px solid var(--column-rule);
+    border-radius: 3px;
+    padding: 4px 10px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 11px;
+    cursor: pointer;
+    color: var(--ink-mid);
+    font-weight: 600;
+    transition: background 0.15s;
+  }
+  .ctrl-btn:hover { background: #ddd8c4; }
+  .ctrl-btn.danger { color: var(--accent-red); }
+
+  /* ── DIVIDER ── */
+  .np-divider {
+    border: none;
+    border-top: 1.5px solid var(--column-rule);
+    margin: 4px 0 12px;
+  }
+  .np-divider-double {
+    border: none;
+    border-top: 3px double var(--rule);
+    margin: 20px 0;
+  }
+
+  /* ── HEADLINE BOX ── */
+  .headline-box {
+    margin: 20px 0 0;
+    padding: 16px 20px 12px;
+    border-top: 4px solid var(--rule);
+    border-bottom: 2px solid var(--rule);
+  }
+  .headline-label {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--accent-red);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  #headline-input {
+    font-family: 'Noto Serif KR', serif;
+    font-size: clamp(20px, 4vw, 32px);
+    font-weight: 900;
+    color: var(--ink);
+    border: none;
+    background: transparent;
+    width: 100%;
+    outline: none;
+    border-bottom: 2px dashed var(--column-rule);
+    padding-bottom: 4px;
+    line-height: 1.25;
+    transition: border-color 0.2s;
+  }
+  #headline-input:focus { border-bottom-color: var(--accent-gold); }
+  #headline-input::placeholder { color: #c8b890; font-style: italic; }
+
+  /* ── BYLINE ── */
+  .byline-strip {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 6px 20px;
+    background: var(--paper-dark);
+    border-bottom: 1px solid var(--column-rule);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 11px;
+    color: var(--ink-light);
+    flex-wrap: wrap;
+  }
+  .byline-strip span { white-space: nowrap; }
+  #byline-date { font-weight: 700; color: var(--ink-mid); }
+
+  /* ── LOADING OVERLAY ── */
+  #loading-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,18,8,0.75);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+  }
+  #loading-overlay.active { display: flex; }
+  .loading-text {
+    color: var(--accent-gold);
+    font-family: 'Noto Serif KR', serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .loading-sub {
+    color: #c8b890;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── FOOTER ── */
+  .np-footer {
+    border-top: 3px double var(--rule);
+    padding: 10px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 10px;
+    color: var(--ink-light);
+    margin-top: 32px;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .np-footer strong { color: var(--accent-red); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    #newspaper { margin: 14px 8px 0; }
+    .np-body { padding: 0 14px; }
+    .np-header { padding: 14px 14px 10px; }
+    .achievement-strip { padding: 7px 14px; }
+    .two-col { grid-template-columns: 1fr; }
+    .slogan-logo-grid { grid-template-columns: 1fr; }
+    #top-bar input { width: 100px; }
+    #save-btn { padding: 9px 14px; }
+    .headline-box { padding: 12px 14px 10px; }
+    .byline-strip { padding: 6px 14px; }
+    .np-footer { padding: 10px 14px; }
+  }
+  @media (max-width: 400px) {
+    #top-bar { gap: 8px; }
+    #top-bar input { width: 88px; }
+  }
+
+  /* ── PRINT / PDF HIDE ── */
+  @media print { #top-bar, #loading-overlay { display: none !important; } }
+
+  /* ── DECORATIVE ELEMENTS ── */
+  .ornament {
+    text-align: center;
+    color: var(--column-rule);
+    font-size: 18px;
+    letter-spacing: 0.3em;
+    line-height: 1;
+    margin: 4px 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- ── STICKY TOP BAR ── -->
+<div id="top-bar">
+  <span class="label">학번</span>
+  <input type="text" id="student-id" placeholder="예) 30101" maxlength="10">
+  <span class="label">이름</span>
+  <input type="text" id="student-name" placeholder="홍길동" maxlength="10">
+  <button id="save-btn" onclick="savePDF()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="7 10 12 15 17 10"/>
+      <line x1="12" y1="15" x2="12" y2="3"/>
+    </svg>
+    나의 활동지 PDF로 저장하기
+  </button>
+</div>
+
+<!-- ── LOADING OVERLAY ── -->
+<div id="loading-overlay">
+  <div class="loading-text">📰 뉴스 인쇄 중...</div>
+  <div class="loading-sub">잠시만 기다려 주세요.</div>
+</div>
+
+<!-- ── NEWSPAPER ── -->
+<div id="newspaper">
+
+  <!-- MASTHEAD -->
+  <div class="np-header">
+    <div class="np-meta-top">
+      <span>사회(지리) 수행평가</span>
+      <span>발행: 중학교 사회 교과</span>
+      <span id="today-date"></span>
+    </div>
+    <div class="masthead">The Globe Herald</div>
+    <div class="masthead-sub">지구촌 세계시민 뉴스</div>
+    <div class="ornament">❧ ✦ ❧</div>
+    <div class="np-meta-bottom">
+      <span>중학교 사회(지리) | 세계 여러 지역의 지리적 이슈 탐구</span>
+      <span>학번: <strong id="display-id">___________</strong> &nbsp; 이름: <strong id="display-name">___________</strong></span>
+    </div>
+  </div>
+
+  <!-- ACHIEVEMENT STRIP -->
+  <div class="achievement-strip">
+    <strong>성취기준 :</strong>
+    [9사(지리)02-02] 종교와 관련된 아시아의 다양한 문화경관과 생활양식 파악, 문화 다양성 이해 &nbsp;|&nbsp;
+    [9사(지리)03-03] 유럽의 통합과 분리 움직임이 주민 생활에 미치는 영향 탐색 &nbsp;|&nbsp;
+    [9사(지리)06-02] 태평양 지역 환경 문제 조사 및 해결 방안 제안
+  </div>
+
+  <div class="np-body">
+
+    <!-- HEADLINE -->
+    <div class="headline-box">
+      <div class="headline-label">■ 나의 뉴스 기사 제목</div>
+      <input type="text" id="headline-input" placeholder="예) 지구를 위협하는 태평양 플라스틱 섬, 우리가 나서야 한다">
+    </div>
+
+    <!-- BYLINE -->
+    <div class="byline-strip">
+      <span>기자(작성자): <strong id="byline-name">학번 · 이름 입력</strong></span>
+      <span>작성일: <strong id="byline-date"></strong></span>
+      <span>분야: 지구촌 지리 이슈</span>
+    </div>
+
+    <div class="np-divider-double"></div>
+
+    <!-- ── SECTION 1: ISSUE SELECTION ── -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-num">1</div>
+        <div class="section-title">지리적 이슈 선정하기 — 수업 시간에 배운 내용 중 한 가지를 선택하세요</div>
+      </div>
+      <div class="section-body">
+        <div class="section-hint">
+          💡 아래 태그를 클릭하여 탐구할 지리적 이슈를 선택하거나, 직접 입력하세요. 선택한 이슈가 이 수행평가지의 핵심 주제가 됩니다.
+        </div>
+        <div class="issue-tags" id="issue-tags">
+          <span class="issue-tag" onclick="selectIssue(this, '아시아의 종교와 문화경관')">아시아의 종교와 문화경관</span>
+          <span class="issue-tag" onclick="selectIssue(this, '이슬람 문화와 생활양식')">이슬람 문화와 생활양식</span>
+          <span class="issue-tag" onclick="selectIssue(this, '힌두교와 인도 사회')">힌두교와 인도 사회</span>
+          <span class="issue-tag" onclick="selectIssue(this, '유럽연합(EU)의 통합과 변화')">유럽연합(EU)의 통합과 변화</span>
+          <span class="issue-tag" onclick="selectIssue(this, '브렉시트(Brexit)와 영국')">브렉시트(Brexit)와 영국</span>
+          <span class="issue-tag" onclick="selectIssue(this, '유럽의 분리 독립 운동')">유럽의 분리 독립 운동</span>
+          <span class="issue-tag" onclick="selectIssue(this, '태평양 플라스틱 쓰레기 문제')">태평양 플라스틱 쓰레기 문제</span>
+          <span class="issue-tag" onclick="selectIssue(this, '태평양 섬나라 해수면 상승')">태평양 섬나라 해수면 상승</span>
+          <span class="issue-tag" onclick="selectIssue(this, '산호초 파괴와 생태계 위기')">산호초 파괴와 생태계 위기</span>
+          <span class="issue-tag" onclick="selectIssue(this, '기후변화와 지역 불평등')">기후변화와 지역 불평등</span>
+          <span class="issue-tag" onclick="selectIssue(this, '직접 입력하기 ✏️')">직접 입력하기 ✏️</span>
+        </div>
+        <div class="issue-selected-display empty" id="issue-display">선택한 이슈가 여기에 표시됩니다</div>
+        <textarea class="np-input np-input-sm" id="issue-custom" style="display:none; margin-top:10px;" placeholder="직접 이슈를 입력하세요" oninput="updateIssueCustom(this.value)"></textarea>
+      </div>
+    </div>
+
+    <!-- ── SECTION 2: MAP ── -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-num">2</div>
+        <div class="section-title">지도에 위치 표기하기 — 이슈가 나타나는 국가/지역을 지도에 핀으로 표시하세요</div>
+      </div>
+      <div class="section-body">
+        <div class="section-hint">
+          📍 아래 세계 지도를 클릭하면 빨간 핀이 찍힙니다. 여러 곳을 표시할 수 있으며, '핀 모두 지우기' 버튼으로 초기화할 수 있습니다.
+        </div>
+        <div class="map-container" id="map-container" onclick="addPin(event)">
+          <!-- Simplified World Map SVG -->
+          <svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" style="background:#d6e8f5">
+            <!-- Ocean background -->
+            <rect width="1000" height="500" fill="#c8dff0"/>
+            <!-- Grid lines -->
+            <g stroke="#b0c8e0" stroke-width="0.5" opacity="0.6">
+              <line x1="0" y1="250" x2="1000" y2="250"/><!-- equator -->
+              <line x1="500" y1="0" x2="500" y2="500"/>
+              <line x1="0" y1="125" x2="1000" y2="125"/>
+              <line x1="0" y1="375" x2="1000" y2="375"/>
+              <line x1="250" y1="0" x2="250" y2="500"/>
+              <line x1="750" y1="0" x2="750" y2="500"/>
+            </g>
+            <!-- Equator label -->
+            <text x="8" y="248" font-size="9" fill="#7090b0" font-family="sans-serif">적도</text>
+
+            <!-- North America -->
+            <path d="M 80 80 L 240 70 L 270 130 L 250 180 L 220 230 L 190 280 L 160 310 L 120 340 L 80 320 L 50 280 L 40 220 L 60 150 Z" fill="#d4c9a0" stroke="#8a7a50" stroke-width="1"/>
+            <!-- Central America -->
+            <path d="M 160 310 L 190 280 L 210 330 L 200 360 L 170 370 L 150 350 Z" fill="#d4c9a0" stroke="#8a7a50" stroke-width="1"/>
+            <!-- Greenland -->
+            <path d="M 260 20 L 330 15 L 350 50 L 320 80 L 270 70 Z" fill="#e0ddd0" stroke="#8a7a50" stroke-width="1"/>
+            <!-- South America -->
+            <path d="M 190 340 L 230 330 L 270 350 L 290 400 L 280 460 L 240 480 L 200 460 L 170 420 L 165 380 Z" fill="#d4c9a0" stroke="#8a7a50" stroke-width="1"/>
+            <!-- Europe -->
+            <path d="M 430 60 L 520 50 L 540 90 L 510 120 L 480 130 L 450 120 L 430 100 Z" fill="#d4c9a0" stroke="#8a7a50" stroke-width="1"/>
+            <!-- Scandinavia -->
+            <path d="M 460 30 L 510 20 L 530 55 L 500 70 L 460 60 Z" fill="#d4c9a0" stroke="#8a7a50" stroke-width="1"/>
+            <!-- UK -->
+            <path d="M 420 70 L 440 60 L 450 90 L 430 100 Z" fill="#d4c9a0" stroke="#8a7a50" stroke-width="1"/>
+            <!-- Iberian Peninsula -->
+            <path d="M 420 115 L 450 110 L 460 140 L 430 155 L 415 140 Z" fill="#d4c9a0" stroke="#8a7a50" stroke-width="1"/>
+            <!-- Italy -->
+            <path d="M 480 115 L 500 110 L 510 145 L 495 160 L 480 145 Z" fill="#d4c9a0" stroke="#8a7a50" stroke-width="1"/>
+            <!-- Africa -->
+            <path d="M 430 160 L 530 150 L 560 200 L 570 280 L 550 370 L 510 420 L 470 430 L 440 400 L 410 340 L 400 260 L 410 200 Z" fill="#d4c9a0" stroke="#8a7a50" stroke-width="1"/>
+            <!-- Madagascar -->
+            <path d="M 565 330 L 580 315 L 590 355 L 575 380 L 560 365 Z" fill="#d4c9a0" stroke="#8a7a50" stroke-width="1"/>
+            <!-- Middle East / Arabia -->
+            <path d="M 540 150 L 610 140 L 630 200 L 600 230 L 560 220 L 540 190 Z" fill="#d4c9a0" stroke="#8a7a50" stroke-width="1"/>
+            <!-- Central Asia / Russia -->
+            <path d="M 530 40 L 750 30 L 800 60 L 810 100 L 760 120 L 680 110 L 620 120 L 570 110 L 545 85 Z" fill="#d4c9a0" stroke="#8a7a50" stroke-width="1"/>
+            <!-- Russia Far East -->
+            <path d="M 800 30 L 920 20 L 950 60 L 920 90 L 860 100 L 810 80 Z" fill="#d4c9a0" stroke="#8a7a50" stroke-width="1"/>
+            <!-- South Asia (India) -->
+            <path d="M 610 155 L 700 150 L 720 200 L 700 270 L 660 290 L 630 270 L 610 220 Z" fill="#d4c9a0" stroke="#8a7a50" stroke-width="1"/>
+            <!-- Southeast Asia -->
+            <path d="M 710 180 L 790 170 L 810 220 L 780 260 L 730 250 L 710 220 Z" fill="#d4c9a0" stroke="#8a7a50" stroke-width="1"/>
+            <!-- Malay Peninsula -->
+            <path d="M 755 240 L 775 235 L 780 290 L 760 300 L 748 275 Z" fill="#d4c9a0" stroke="#8a7a50" stroke-width="1"/>
+            <!-- Sumatra -->
+            <path d="M 720 275 L 780 260 L 790 295 L 740 315 Z" fill="#d4c9a0" stroke="#8a7a50" stroke-width="1"/>
+            <!-- Borneo -->
+            <path d="M 790 250 L 840 245 L 855 295 L 820 320 L 785 305 Z" fill="#d4c9a0" stroke="#8a7a50" stroke-width="1"/>
+            <!-- Java -->
+            <path d="M 770 320 L 840 310 L 850 335 L 770 345 Z" fill="#d4c9a0" stroke="#8a7a50" stroke-width="1"/>
+            <!-- China / East Asia -->
+            <path d="M 720 100 L 860 85 L 890 130 L 870 180 L 820 200 L 760 195 L 720 165 Z" fill="#d4c9a0" stroke="#8a7a50" stroke-width="1"/>
+            <!-- Korea / Japan area -->
+            <path d="M 860 120 L 895 110 L 910 145 L 880 160 L 860 145 Z" fill="#d4c9a0" stroke="#8a7a50" stroke-width="1"/>
+            <!-- Japan islands -->
+            <path d="M 905 100 L 935 95 L 945 130 L 920 145 L 905 130 Z" fill="#d4c9a0" stroke="#8a7a50" stroke-width="1"/>
+            <!-- Australia -->
+            <path d="M 790 340 L 920 320 L 960 380 L 940 440 L 880 460 L 810 440 L 780 400 Z" fill="#d4c9a0" stroke="#8a7a50" stroke-width="1"/>
+            <!-- New Zealand -->
+            <path d="M 950 400 L 970 385 L 980 420 L 960 445 L 945 430 Z" fill="#d4c9a0" stroke="#8a7a50" stroke-width="1"/>
+            <!-- Antarctica hint -->
+            <path d="M 0 480 L 1000 480 L 1000 500 L 0 500 Z" fill="#e8e8f0" opacity="0.7"/>
+
+            <!-- Region Labels -->
+            <text x="135" y="200" font-size="11" fill="#6b5c30" font-family="'Noto Sans KR', sans-serif" font-weight="bold" text-anchor="middle">북아메리카</text>
+            <text x="225" y="420" font-size="10" fill="#6b5c30" font-family="'Noto Sans KR', sans-serif" font-weight="bold" text-anchor="middle">남아메리카</text>
+            <text x="480" y="95" font-size="10" fill="#6b5c30" font-family="'Noto Sans KR', sans-serif" font-weight="bold" text-anchor="middle">유럽</text>
+            <text x="490" y="290" font-size="11" fill="#6b5c30" font-family="'Noto Sans KR', sans-serif" font-weight="bold" text-anchor="middle">아프리카</text>
+            <text x="665" y="135" font-size="11" fill="#6b5c30" font-family="'Noto Sans KR', sans-serif" font-weight="bold" text-anchor="middle">아시아</text>
+            <text x="660" y="235" font-size="9" fill="#6b5c30" font-family="'Noto Sans KR', sans-serif" text-anchor="middle">인도</text>
+            <text x="875" y="390" font-size="10" fill="#6b5c30" font-family="'Noto Sans KR', sans-serif" font-weight="bold" text-anchor="middle">오세아니아</text>
+            <text x="880" y="180" font-size="8" fill="#6b5c30" font-family="'Noto Sans KR', sans-serif" text-anchor="middle">한국</text>
+
+            <!-- Pacific label -->
+            <text x="890" y="290" font-size="13" fill="#6090b8" font-family="'Noto Sans KR', sans-serif" font-weight="bold" opacity="0.7" text-anchor="middle">태평양</text>
+            <text x="155" y="420" font-size="11" fill="#6090b8" font-family="'Noto Sans KR', sans-serif" font-weight="bold" opacity="0.7" text-anchor="middle">대서양</text>
+            <text x="590" y="430" font-size="11" fill="#6090b8" font-family="'Noto Sans KR', sans-serif" font-weight="bold" opacity="0.7" text-anchor="middle">인도양</text>
+          </svg>
+        </div>
+        <div class="map-instructions">
+          📍 지도를 클릭하여 이슈가 발생하는 위치에 핀을 찍으세요 &nbsp;
+          <button id="clear-pins-btn" onclick="clearPins(event)">핀 모두 지우기 ✕</button>
+        </div>
+        <div style="margin-top:10px;">
+          <div class="section-hint">✏️ 표기한 위치의 국가/지역명을 아래에 직접 작성하세요</div>
+          <textarea class="np-input np-input-sm" id="location-text" placeholder="예) 태평양 중앙부, 하와이 북동쪽 약 1,600km 해역 / 투발루, 키리바시 등 태평양 섬나라"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION 3: CAUSE ── -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-num">3</div>
+        <div class="section-title">이슈의 원인 분석하기 — 자연적 원인과 인문적 원인으로 나누어 작성하세요</div>
+      </div>
+      <div class="section-body">
+        <div class="section-hint">
+          🔍 자연적 원인(기후·지형·자연환경 등)과 인문적 원인(인간 활동·정치·경제·문화 등)을 구분하여 분석하세요. 해당 없는 칸은 비워도 됩니다.
+        </div>
+        <div class="two-col">
+          <div class="cause-box">
+            <div class="cause-box-head"><span class="cause-icon">🌿</span> 자연적 원인</div>
+            <div style="padding:10px">
+              <textarea class="np-input" style="min-height:110px" id="cause-natural" placeholder="예) 해류의 흐름으로 인해 플라스틱 쓰레기가 한 곳에 집적되는 북태평양 환류 현상&#10;지구 온난화로 인한 해수면 온도 상승&#10;태풍·해일 등 자연재해"></textarea>
+            </div>
+          </div>
+          <div class="cause-box">
+            <div class="cause-box-head"><span class="cause-icon">🏭</span> 인문적 원인</div>
+            <div style="padding:10px">
+              <textarea class="np-input" style="min-height:110px" id="cause-human" placeholder="예) 과도한 플라스틱 생산과 무분별한 소비 습관&#10;해양 쓰레기 처리 시스템 미비&#10;국제적 환경 규제의 부재 또는 미이행"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION 4: IMPACT ── -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-num">4</div>
+        <div class="section-title">이슈의 영향 분석하기 — 해당 지역과 다른 지역에 미치는 영향을 분석하세요</div>
+      </div>
+      <div class="section-body">
+        <div class="section-hint">
+          🌐 이 이슈가 해당 국가/지역에 미친 영향과, 더 넓은 지역이나 전 세계에 미친 영향을 각각 분석하세요.
+        </div>
+        <div class="two-col">
+          <div class="cause-box">
+            <div class="cause-box-head"><span class="cause-icon">📍</span> 해당 지역/국가에 미친 영향</div>
+            <div style="padding:10px">
+              <textarea class="np-input" style="min-height:120px" id="impact-local" placeholder="예) 투발루·키리바시 등 태평양 섬나라는 해수면 상승으로 국토가 침수될 위기&#10;어업 자원 감소로 주민 생계 위협&#10;식수원 오염으로 주민 생활 악화"></textarea>
+            </div>
+          </div>
+          <div class="cause-box">
+            <div class="cause-box-head"><span class="cause-icon">🌍</span> 다른 지역/전 세계에 미친 영향</div>
+            <div style="padding:10px">
+              <textarea class="np-input" style="min-height:120px" id="impact-global" placeholder="예) 해양 생태계 파괴로 전 세계 수산업에 타격&#10;미세플라스틱이 먹이사슬을 통해 인간에게도 유입&#10;기후 난민 발생으로 국제 사회 이주 문제 심화"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION 5: SOLUTION ── -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-num">5</div>
+        <div class="section-title">세계시민으로서 해결방안 제안하기 — 개인·지역사회·국가·국제적 차원에서 제안하세요</div>
+      </div>
+      <div class="section-body">
+        <div class="section-hint">
+          🌱 세계시민의 한 사람으로서 이 문제를 해결하기 위해 내가(우리가) 할 수 있는 실천 방안을 구체적으로 작성하세요.
+        </div>
+        <div class="two-col" style="margin-bottom:12px">
+          <div class="cause-box">
+            <div class="cause-box-head"><span class="cause-icon">👤</span> 개인·일상 차원의 실천</div>
+            <div style="padding:10px">
+              <textarea class="np-input" style="min-height:100px" id="solution-personal" placeholder="예) 일회용 플라스틱 사용 줄이기&#10;장바구니·텀블러 사용 생활화&#10;분리수거 철저히 실천하기&#10;환경 관련 캠페인·서명 참여"></textarea>
+            </div>
+          </div>
+          <div class="cause-box">
+            <div class="cause-box-head"><span class="cause-icon">🏛️</span> 국가·국제적 차원의 해결</div>
+            <div style="padding:10px">
+              <textarea class="np-input" style="min-height:100px" id="solution-global" placeholder="예) 플라스틱 생산 규제 국제 협약 체결&#10;해양 쓰레기 수거 기금 조성&#10;선진국의 기술·재정 지원으로 개도국 환경 인프라 구축&#10;기후변화협약 이행 강화"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="section-hint">📝 해결방안 종합 요약 (자유롭게 작성)</div>
+        <textarea class="np-input" style="min-height:80px" id="solution-summary" placeholder="위의 해결방안을 종합하거나, 추가로 생각한 방안을 자유롭게 서술하세요."></textarea>
+      </div>
+    </div>
+
+    <!-- ── SECTION 6: SLOGAN & LOGO ── -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-num">6</div>
+        <div class="section-title">슬로건 &amp; 로고 제작하기 — 실천을 촉구하는 문구와 그림을 만들어 보세요</div>
+      </div>
+      <div class="section-body">
+        <div class="section-hint">
+          ✨ 사람들에게 행동을 촉구하는 인상적인 슬로건과 로고를 만들어 보세요. 로고는 캔버스에 자유롭게 그릴 수 있습니다.
+        </div>
+        <div class="slogan-logo-grid">
+          <div class="slogan-area">
+            <div class="area-head">📣 슬로건 (행동 촉구 문구)</div>
+            <div class="area-body">
+              <div class="section-hint" style="margin-bottom:8px">강렬하고 기억에 남는 한 문장으로 작성하세요</div>
+              <textarea class="np-input" style="min-height:60px; font-size:16px; font-weight:700; color:var(--accent-red); text-align:center" id="slogan-text" placeholder='예) "바다를 살리면, 우리가 산다!"'></textarea>
+              <div style="margin-top:12px">
+                <div class="section-hint" style="margin-bottom:6px">슬로건 배경 설명 (왜 이 슬로건인가요?)</div>
+                <textarea class="np-input np-input-sm" id="slogan-desc" placeholder="예) 해양 오염 문제가 결국 인간의 생존과 직결됨을 강조하기 위해 이 슬로건을 선택했습니다."></textarea>
+              </div>
+            </div>
+          </div>
+          <div class="logo-area">
+            <div class="area-head">🎨 로고 그리기 (자유 드로잉)</div>
+            <div class="area-body" style="padding-bottom:8px">
+              <canvas id="canvas-logo"></canvas>
+              <div class="canvas-controls">
+                <label>색상</label>
+                <input type="color" id="pen-color" value="#1a1208">
+                <label>굵기</label>
+                <input type="range" id="pen-size" min="2" max="20" value="4">
+                <button class="ctrl-btn" onclick="setTool('pen')">✏️ 펜</button>
+                <button class="ctrl-btn" onclick="setTool('eraser')">⬜ 지우개</button>
+                <button class="ctrl-btn danger" onclick="clearCanvas()">전체 지우기</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SELF REFLECTION ── -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-num">✦</div>
+        <div class="section-title">기자의 한마디 — 이 이슈를 탐구하며 느낀 점·배운 점을 자유롭게 작성하세요</div>
+      </div>
+      <div class="section-body">
+        <div class="section-hint">
+          💬 세계시민으로서 이 문제에 대해 어떻게 생각하나요? 탐구하면서 새롭게 알게 된 사실, 느낀 점, 앞으로의 다짐을 자유롭게 써 보세요.
+        </div>
+        <textarea class="np-input" style="min-height:100px" id="reflection" placeholder="예) 태평양의 플라스틱 쓰레기 문제를 조사하면서, 우리의 일상적인 소비 습관이 멀리 떨어진 태평양 섬나라 사람들의 삶에 직접적인 영향을 미친다는 것을 알게 되었습니다. 세계시민으로서 더 책임감 있게 행동해야겠다고 다짐했습니다."></textarea>
+      </div>
+    </div>
+
+  </div><!-- end np-body -->
+
+  <!-- FOOTER -->
+  <div class="np-footer">
+    <span><strong>The Globe Herald</strong> — 지구촌 세계시민 뉴스 수행평가지</span>
+    <span>중학교 사회(지리) | 학번: <strong id="footer-id">________</strong> &nbsp; 이름: <strong id="footer-name">________</strong></span>
+    <span>© 세계시민교육</span>
+  </div>
+
+</div><!-- end newspaper -->
+
+<script>
+// ── DATE ──
+const now = new Date();
+const dateStr = `${now.getFullYear()}년 ${now.getMonth()+1}월 ${now.getDate()}일`;
+document.getElementById('today-date').textContent = dateStr;
+document.getElementById('byline-date').textContent = dateStr;
+
+// ── STUDENT INFO SYNC ──
+document.getElementById('student-id').addEventListener('input', function() {
+  const v = this.value || '___________';
+  document.getElementById('display-id').textContent = v;
+  document.getElementById('footer-id').textContent = v;
+});
+document.getElementById('student-name').addEventListener('input', function() {
+  const v = this.value || '___________';
+  document.getElementById('display-name').textContent = v;
+  document.getElementById('footer-name').textContent = v;
+  const byline = document.getElementById('student-id').value || '학번';
+  document.getElementById('byline-name').textContent = `${byline} · ${this.value || '이름'}`;
+});
+
+// ── ISSUE SELECTION ──
+let selectedIssue = '';
+function selectIssue(el, issue) {
+  document.querySelectorAll('.issue-tag').forEach(t => t.classList.remove('selected'));
+  el.classList.add('selected');
+  const customInput = document.getElementById('issue-custom');
+  if (issue === '직접 입력하기 ✏️') {
+    customInput.style.display = 'block';
+    customInput.focus();
+    selectedIssue = customInput.value || '';
+  } else {
+    customInput.style.display = 'none';
+    selectedIssue = issue;
+  }
+  updateIssueDisplay();
+}
+function updateIssueCustom(val) {
+  selectedIssue = val;
+  updateIssueDisplay();
+}
+function updateIssueDisplay() {
+  const d = document.getElementById('issue-display');
+  if (selectedIssue.trim()) {
+    d.textContent = '🗞️ 선정된 이슈: ' + selectedIssue;
+    d.classList.remove('empty');
+  } else {
+    d.textContent = '선택한 이슈가 여기에 표시됩니다';
+    d.classList.add('empty');
+  }
+}
+
+// ── MAP PINS ──
+const pins = [];
+function addPin(e) {
+  const container = document.getElementById('map-container');
+  const rect = container.getBoundingClientRect();
+  const x = ((e.clientX - rect.left) / rect.width) * 100;
+  const y = ((e.clientY - rect.top) / rect.height) * 100;
+  pins.push({x, y});
+  renderPins();
+}
+function renderPins() {
+  document.querySelectorAll('.map-pin').forEach(p => p.remove());
+  const container = document.getElementById('map-container');
+  pins.forEach(({x, y}) => {
+    const pin = document.createElement('div');
+    pin.className = 'map-pin';
+    pin.style.left = x + '%';
+    pin.style.top = y + '%';
+    pin.innerHTML = `<svg width="22" height="32" viewBox="0 0 22 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M11 0C4.925 0 0 4.925 0 11c0 8.25 11 21 11 21s11-12.75 11-21C22 4.925 17.075 0 11 0z" fill="#8b1a1a"/>
+      <circle cx="11" cy="11" r="4" fill="#fff8ec"/>
+    </svg>`;
+    container.appendChild(pin);
+  });
+}
+function clearPins(e) {
+  e.stopPropagation();
+  pins.length = 0;
+  renderPins();
+}
+
+// ── CANVAS DRAWING ──
+const canvas = document.getElementById('canvas-logo');
+const ctx = canvas.getContext('2d');
+let drawing = false;
+let currentTool = 'pen';
+let lastX = 0, lastY = 0;
+
+function resizeCanvas() {
+  const w = canvas.offsetWidth;
+  const h = canvas.offsetHeight || 180;
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  canvas.width = w;
+  canvas.height = h;
+  ctx.fillStyle = '#fff9f0';
+  ctx.fillRect(0, 0, w, h);
+  try { ctx.putImageData(imageData, 0, 0); } catch(e) {}
+}
+resizeCanvas();
+
+function getPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  if (e.touches) {
+    return [(e.touches[0].clientX - rect.left) * scaleX, (e.touches[0].clientY - rect.top) * scaleY];
+  }
+  return [(e.clientX - rect.left) * scaleX, (e.clientY - rect.top) * scaleY];
+}
+
+canvas.addEventListener('mousedown', e => { drawing = true; [lastX, lastY] = getPos(e); });
+canvas.addEventListener('touchstart', e => { e.preventDefault(); drawing = true; [lastX, lastY] = getPos(e); }, {passive:false});
+canvas.addEventListener('mousemove', draw);
+canvas.addEventListener('touchmove', e => { e.preventDefault(); draw(e); }, {passive:false});
+canvas.addEventListener('mouseup', () => drawing = false);
+canvas.addEventListener('touchend', () => drawing = false);
+canvas.addEventListener('mouseleave', () => drawing = false);
+
+function draw(e) {
+  if (!drawing) return;
+  const [x, y] = getPos(e);
+  ctx.beginPath();
+  ctx.moveTo(lastX, lastY);
+  ctx.lineTo(x, y);
+  ctx.strokeStyle = currentTool === 'eraser' ? '#fff9f0' : document.getElementById('pen-color').value;
+  ctx.lineWidth = currentTool === 'eraser' ? parseInt(document.getElementById('pen-size').value) * 3 : parseInt(document.getElementById('pen-size').value);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+  [lastX, lastY] = [x, y];
+}
+function setTool(tool) { currentTool = tool; }
+function clearCanvas() {
+  ctx.fillStyle = '#fff9f0';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+// ── PDF SAVE ──
+async function savePDF() {
+  const sid = document.getElementById('student-id').value.trim() || '학번';
+  const sname = document.getElementById('student-name').value.trim() || '이름';
+  const filename = `지구촌 세계시민 뉴스_${sid}_${sname}.pdf`;
+
+  const overlay = document.getElementById('loading-overlay');
+  overlay.classList.add('active');
+
+  // Hide top bar for capture
+  const topBar = document.getElementById('top-bar');
+  topBar.style.display = 'none';
+
+  try {
+    await new Promise(r => setTimeout(r, 200));
+    const target = document.getElementById('newspaper');
+    const canvas2 = await html2canvas(target, {
+      scale: 2,
+      useCORS: true,
+      allowTaint: true,
+      logging: false,
+      backgroundColor: '#f5f0e8',
+      windowWidth: Math.max(900, target.scrollWidth),
+    });
+
+    const { jsPDF } = window.jspdf;
+    const imgData = canvas2.toDataURL('image/jpeg', 0.92);
+    const imgW = canvas2.width;
+    const imgH = canvas2.height;
+    const pdfW = 210; // A4 mm
+    const pdfH = (imgH / imgW) * pdfW;
+
+    const pdf = new jsPDF({
+      orientation: pdfH > pdfW ? 'portrait' : 'landscape',
+      unit: 'mm',
+      format: [pdfW, pdfH]
+    });
+    pdf.addImage(imgData, 'JPEG', 0, 0, pdfW, pdfH);
+    pdf.save(filename);
+  } catch(err) {
+    alert('PDF 저장 중 오류가 발생했습니다: ' + err.message);
+  } finally {
+    topBar.style.display = '';
+    overlay.classList.remove('active');
+  }
+}
+</script>
+</body>
+</html>
